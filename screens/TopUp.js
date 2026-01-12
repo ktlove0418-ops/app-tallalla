@@ -19,19 +19,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const CARD_RAD = 28;
+const CARD_RAD = 20;
 
-/** 👉 เปลี่ยนเป็นภาพกล่องสุ่มของคุณเองได้:
- *   - แบบ local: const CRATE_IMG = require("../assets/img/crate3d.png");
- *   - แบบ url:   const CRATE_IMG = { uri: "https://..." };
- */
-// แทนของเดิม
-const STARTER_IMG = require("../assets/img/crate_gold_1.png"); // ใช้ไฟล์ที่คุณวางไว้
-const VALUE_IMG = require("../assets/img/crate_gold_2.png"); // ใช้ไฟล์ที่คุณวางไว้
-const PRO_IMG = require("../assets/img/crate_gold_3.png"); // ใช้ไฟล์ที่คุณวางไว้
+/** Assets กล่องสุ่ม */
+const STARTER_IMG = require("../assets/img/crate_gold_1.png");
+const VALUE_IMG   = require("../assets/img/crate_gold_2.png");
+const PRO_IMG     = require("../assets/img/crate_gold_3.png");
 
-
-/* ---------- Sparkles (ดาวระยิบระยับ) ---------- */
+/* ---------- Sparkles ---------- */
 function Sparkles({ count = 4, delays = [0, 250, 500, 750] }) {
   const anims = useRef([...Array(count)].map(() => new Animated.Value(0))).current;
   useEffect(() => {
@@ -69,8 +64,8 @@ function Sparkles({ count = 4, delays = [0, 250, 500, 750] }) {
   );
 }
 
-/* ---------- CoinIcon (เหรียญทองมีดาว) ---------- */
-function CoinIcon({ size = 30 }) {
+/* ---------- CoinIcon ---------- */
+function CoinIcon({ size = 26 }) {
   const rim = Math.max(2, Math.round(size * 0.06));
   const innerInset = Math.round(size * 0.12);
   const starSize = Math.round(size * 0.5);
@@ -81,33 +76,11 @@ function CoinIcon({ size = 30 }) {
         start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: size / 2, transform: [{ scale: 1.12 }] }}
       />
-      <LinearGradient
-        colors={["#FFF8DA", "#FFE396", "#FFC66A"]}
-        start={{ x: 0.15, y: 0.05 }} end={{ x: 0.85, y: 0.95 }}
-        style={{ width: size, height: size, borderRadius: size / 2 }}
-      />
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: size / 2, borderWidth: rim, borderColor: "rgba(255,255,255,0.75)" }} />
-      <View
-        style={{
-          position: "absolute",
-          left: innerInset / 2,
-          top: innerInset / 2,
-          width: size - innerInset,
-          height: size - innerInset,
-          borderRadius: (size - innerInset) / 2,
-          borderWidth: Math.max(1, Math.round(size * 0.03)),
-          borderColor: "rgba(180,120,40,0.25)",
-        }}
-      />
-      <LinearGradient
-        colors={["rgba(255,255,255,0.8)","rgba(255,255,255,0)"]}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        style={{
-          position:"absolute", left:-size*0.15, top:size*0.05,
-          width:size*0.8, height:size*0.28, borderRadius:size*0.14,
-          transform:[{rotateZ:"-25deg"}], opacity:0.65
-        }}
-      />
+      <LinearGradient colors={["#FFF3BF", "#FFD86B", "#FFBD59"]} start={{ x: 0.15, y: 0.05 }} end={{ x: 0.85, y: 0.95 }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: size / 2, borderWidth: rim, borderColor: "rgba(255,255,255,0.8)" }} />
+      <View style={{ position:"absolute", left:innerInset/2, top:innerInset/2, width:size-innerInset, height:size-innerInset, borderRadius:(size-innerInset)/2, borderWidth:Math.max(1, Math.round(size*0.03)), borderColor:"rgba(180,120,40,0.25)" }} />
+      <LinearGradient colors={["rgba(255,255,255,0.8)","rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        style={{ position:"absolute", left:-size*0.15, top:size*0.05, width:size*0.8, height:size*0.28, borderRadius:size*0.14, transform:[{rotateZ:"-25deg"}], opacity:0.65 }} />
       <View style={{ position:"absolute", left:(size-starSize)/2, top:(size-starSize)/2, width:starSize, height:starSize, alignItems:"center", justifyContent:"center" }}>
         <Feather name="star" size={starSize} color="#FFF6CC" />
       </View>
@@ -115,9 +88,8 @@ function CoinIcon({ size = 30 }) {
   );
 }
 
-/* ---------- กล่องสุ่ม (ภาพ 3D) + light FX ---------- */
-function Crate3DImage({ size = 120, count = 0, level = 1, tier }) {
-  // เลือกรูปตาม tier ก่อน หากไม่ส่งมาให้ fallback ด้วย level
+/* ---------- Crate3DImage ---------- */
+function Crate3DImage({ size = 110, count = 0, level = 1, tier }) {
   const source = React.useMemo(() => {
     if (tier === "starter") return STARTER_IMG;
     if (tier === "value")   return VALUE_IMG;
@@ -125,18 +97,18 @@ function Crate3DImage({ size = 120, count = 0, level = 1, tier }) {
     return level >= 3 ? PRO_IMG : level === 2 ? VALUE_IMG : STARTER_IMG;
   }, [tier, level]);
 
-  const auraOpacity = 0.22 + 0.12 * level;
-  const beamOpacity = 0.28 + 0.12 * level;
+  const auraOpacity = 0.18 + 0.12 * level;
+  const beamOpacity = 0.24 + 0.12 * level;
   const sparkles = 2 + level * 2;
 
   return (
-    <View style={{ width: size, height: size + 26, alignSelf: "center" }}>
+    <View style={{ width: size, height: size + 20, alignSelf: "center" }}>
       <LinearGradient
         colors={[`rgba(255,255,255,${beamOpacity})`, "rgba(255,255,255,0)"]}
         start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
         style={{
           position: "absolute",
-          top: -size * 0.50,
+          top: -size * 0.45,
           left: -size * 0.05,
           width: size * 1.1,
           height: size * 1.1,
@@ -145,50 +117,21 @@ function Crate3DImage({ size = 120, count = 0, level = 1, tier }) {
         }}
       />
       <LinearGradient
-        colors={["rgba(179,124,255,0.55)", "rgba(255,106,213,0.35)", "rgba(255,255,255,0)"]}
+        colors={["rgba(179,124,255,0.45)", "rgba(255,106,213,0.3)", "rgba(255,255,255,0)"]}
         start={{ x: 0.5, y: 0.2 }} end={{ x: 0.5, y: 1 }}
-        style={{
-          position: "absolute",
-          top: size * 0.06,
-          left: -size * 0.2,
-          width: size * 1.4,
-          height: size * 1.0,
-          borderRadius: size,
-          opacity: auraOpacity
-        }}
+        style={{ position: "absolute", top: size * 0.04, left: -size * 0.2, width: size * 1.4, height: size * 1.0, borderRadius: size, opacity: auraOpacity }}
       />
-      <View style={{
-        position: "absolute", bottom: 0, left: size * 0.05,
-        width: size * 0.9, height: size * 0.2, borderRadius: size,
-        backgroundColor: "rgba(0,0,0,0.35)", transform: [{ scaleY: 0.65 }], opacity: 0.6
-      }} />
-      <Image
-        source={source}
-        resizeMode="contain"
-        style={{
-          position: "absolute",
-          top: size * 0.02,
-          left: size * 0.02,
-          width: size * 0.96,
-          height: size * 0.96,
-        }}
-      />
-      {/* ? กลางกล่อง */}
-      <View
-        pointerEvents="none"
-        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 26, alignItems: "center", justifyContent: "center" }}
-      >
-        <LinearGradient
-          colors={["rgba(179,124,255,0.60)", "rgba(179,124,255,0.0)"]}
-          start={{ x: 0.5, y: 0.5 }} end={{ x: 0.5, y: 1 }}
-          style={{ position: "absolute", width: size * 0.70, height: size * 0.70, borderRadius: size * 0.35, opacity: 0.55 }}
-        />
-        <Text style={{ fontSize: Math.round(size * 0.52), fontWeight: "900", color: "#FFF", textShadowColor: "rgba(124,77,255,0.9)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12 }}>
+      <View style={{ position: "absolute", bottom: 0, left: size * 0.05, width: size * 0.9, height: size * 0.18, borderRadius: size, backgroundColor: "rgba(0,0,0,0.25)", transform: [{ scaleY: 0.6 }], opacity: 0.55 }} />
+      <Image source={source} resizeMode="contain" style={{ position: "absolute", top: size * 0.02, left: size * 0.02, width: size * 0.96, height: size * 0.96 }} />
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 20, alignItems: "center", justifyContent: "center" }}>
+        <LinearGradient colors={["rgba(179,124,255,0.55)", "rgba(179,124,255,0.0)"]} start={{ x: 0.5, y: 0.5 }} end={{ x: 0.5, y: 1 }}
+          style={{ position:"absolute", width:size*0.68, height:size*0.68, borderRadius:size*0.34, opacity:0.5 }} />
+        <Text style={{ fontSize: Math.round(size * 0.48), fontWeight: "900", color: "#FFF", textShadowColor: "rgba(124,77,255,0.85)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10 }}>
           ?
         </Text>
       </View>
       {count > 0 && (
-        <View style={{ position: "absolute", right: -6, top: -6, backgroundColor: "#7C4DFF", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.7)" }}>
+        <View style={{ position: "absolute", right: -6, top: -6, backgroundColor: "#7C4DFF", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.8)" }}>
           <Text style={{ color:"#fff", fontWeight:"900" }}>x{count}</Text>
         </View>
       )}
@@ -197,14 +140,12 @@ function Crate3DImage({ size = 120, count = 0, level = 1, tier }) {
   );
 }
 
-
-
 /* ---------- Data ---------- */
 const METHODS = [
-  { id: "promptpay", label: "PromptPay QR", icon: "smartphone" },
-  { id: "card", label: "บัตรเครดิต/เดบิต", icon: "credit-card" },
-  { id: "wallet", label: "TrueMoney Wallet", icon: "smartphone" },
-  { id: "xpay", label: Platform.OS === "ios" ? "Apple Pay" : "Google Pay", icon: "smartphone" },
+  { id: "promptpay", label: "PromptPay QR",     icon: "smartphone" },
+  { id: "card",      label: "บัตรเครดิต/เดบิต",  icon: "credit-card" },
+  { id: "wallet",    label: "TrueMoney Wallet", icon: "smartphone" },
+  { id: "xpay",      label: Platform.OS === "ios" ? "Apple Pay" : "Google Pay", icon: "smartphone" },
 ];
 
 const PACK_CATEGORIES = [
@@ -238,105 +179,50 @@ const PACK_CATEGORIES = [
   },
 ];
 
-/* ---------- Package card (Glass CLEAR + ปุ่มม่วง) ---------- */
-function PackageCard({ item, active, onSelect }) {
+/* ---------- Package Card (2 คอลัมน์, เน้นอ่านง่าย) ---------- */
+function PackageCard({ item, active, onSelect, tierId }) {
   const level = item.price >= 20000 ? 3 : item.price >= 3000 ? 2 : 1;
+  const CARD_W = (SCREEN_WIDTH - 16 * 2 - 10) / 2; // padding 16 ซ้ายขวา + ช่องว่างระหว่างคอลัมน์ 10
 
   return (
-    <TouchableOpacity activeOpacity={0.9} onPress={onSelect} style={{ width: SCREEN_WIDTH * 0.82, marginHorizontal: 8 }}>
+    <TouchableOpacity activeOpacity={0.92} onPress={onSelect} style={{ width: CARD_W, marginBottom: 12 }}>
       <View style={styles.pkgGlassShadow}>
-        {/* กระจกใส: โปร่งกว่าเดิม, ไม่มีกรอบแข็ง */}
         <View style={styles.glassCard}>
-          {/* ฟิล์มโปร่งบาง + ยิงไฮไลต์เฉียงให้ดูเป็นกระจกใส */}
-          <LinearGradient
-            colors={["rgba(255,255,255,0.30)", "rgba(255,255,255,0.10)"]}
-            start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <LinearGradient
-            colors={["rgba(255,255,255,0.85)", "rgba(255,255,255,0)"]}
-            start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-            style={styles.glassHighlight}
-          />
-
-          {/* Header */}
+          <LinearGradient colors={["rgba(255,255,255,0.9)", "rgba(255,255,255,0.75)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
           <View style={styles.pkgHeaderRow}>
-            <Text style={styles.pkgTitleGlass}>{item.title}</Text>
+            <Text style={styles.pkgTitle}>{item.title}</Text>
             {active && (
-              <View style={styles.activePillLight}>
-                <Feather name="check" size={32} color="#6C3BFF" />
-                <Text style={styles.activePillLightText}>เลือกอยู่</Text>
+              <View style={styles.activePill}>
+                <Feather name="check" size={16} color="#fff" />
+                <Text style={styles.activePillText}>เลือกอยู่</Text>
               </View>
             )}
           </View>
 
-          {/* เว้นระยะด้านบนให้โปร่ง */}
-          <View style={{ height: 10 }} />
+          <Crate3DImage size={92} count={item.crates} level={level} tier={tierId} />
 
-          {/* กล่องสุ่มแบบภาพ 3D + FX */}
-          <Crate3DImage size={200} count={item.crates} level={level} />
-
-          {/* รายละเอียด */}
           <View style={styles.detailRow}>
-            <CoinIcon size={24} />
-            <Text style={styles.detailTextDark}>{item.coins.toLocaleString()} เหรียญทอง</Text>
+            <CoinIcon size={22} />
+            <Text style={styles.detailText}>{item.coins.toLocaleString()} เหรียญทอง</Text>
           </View>
           <View style={styles.detailRow}>
-            <Feather name="hexagon" size={18} color="#7C4DFF" />
-            <Text style={styles.detailTextDark}>เพชรสุ่ม {item.gems[0]}–{item.gems[1]}</Text>
+            <Feather name="hexagon" size={16} color="#6C3BFF" />
+            <Text style={styles.detailText}>เพชรสุ่ม {item.gems[0]}–{item.gems[1]}</Text>
           </View>
           <View style={styles.detailRow}>
-            <Feather name="gift" size={18} color="#B37CFF" />
-            <Text style={styles.detailTextDark}>{item.promo}</Text>
+            <Feather name="gift" size={16} color="#A868FF" />
+            <Text style={styles.detailText}>{item.promo}</Text>
           </View>
 
-          {/* ปุ่มราคา — ม่วงเข้าธีม, ชิดขอบล่างการ์ด */}
-          <TouchableOpacity activeOpacity={0.95} onPress={onSelect} style={styles.buyAbsoluteTapArea}>
-            <LinearGradient
-              colors={active ? ["#C89BFF", "#8E5CFF"] : ["#B37CFF", "#7C4DFF"]}
-              start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-              style={styles.buyBarAbsolute}
-            >
-              <Text style={styles.buyTextPurple}>{item.price.toLocaleString()}฿</Text>
-              <Feather name="chevrons-right" size={18} color="#FFFFFF" />
+          <TouchableOpacity activeOpacity={0.95} onPress={onSelect} style={{ marginTop: 10 }}>
+            <LinearGradient colors={active ? ["#9E78FF", "#6F41FF"] : ["#B37CFF", "#7C4DFF"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.priceBtn}>
+              <Text style={styles.priceText}>{item.price.toLocaleString()}฿</Text>
+              <Feather name="chevrons-right" size={16} color="#FFFFFF" />
             </LinearGradient>
           </TouchableOpacity>
         </View>
       </View>
     </TouchableOpacity>
-  );
-}
-
-function PackageCarousel({ data, selectedId, onSelect }) {
-  const ref = useRef(null);
-  const [index, setIndex] = useState(0);
-  const viewCfg = useRef({ viewAreaCoveragePercentThreshold: 60 }).current;
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    if (viewableItems?.length) setIndex(viewableItems[0].index ?? 0);
-  }).current;
-
-  return (
-    <View>
-      <FlatList
-        ref={ref}
-        data={data}
-        keyExtractor={(it) => it.id}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        snapToAlignment="center"
-        decelerationRate="fast"
-        contentContainerStyle={{ paddingHorizontal: (SCREEN_WIDTH - SCREEN_WIDTH * 0.82) / 2 }}
-        renderItem={({ item }) => (
-          <PackageCard item={item} active={selectedId === item.id} onPress={() => onSelect(item.id)} onSelect={() => onSelect(item.id)} />
-        )}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewCfg}
-      />
-      <View style={styles.dotsRow}>
-        {data.map((_, i) => <View key={i} style={[styles.dot, i === index && styles.dotActive]} />)}
-      </View>
-    </View>
   );
 }
 
@@ -362,10 +248,10 @@ export default function TopUp() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* Header */}
+      {/* Header (พื้นหลังเดิม / ตัวอักษรเข้มอ่านง่าย) */}
       <View style={styles.headerRow}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Feather name="chevron-left" size={24} color="#fff" />
+          <Feather name="chevron-left" size={22} color="#1B1333" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>เติมเหรียญทอง</Text>
         <View style={{ width: 44 }} />
@@ -380,12 +266,12 @@ export default function TopUp() {
             return (
               <TouchableOpacity key={m.id} onPress={() => setMethod(m.id)} activeOpacity={0.9} style={[styles.methodItem, idx === 0 && { marginLeft: 0 }]}>
                 <LinearGradient
-                  colors={active ? ["#7C4DFF", "#B37CFF"] : ["rgba(255,255,255,0.18)", "rgba(255,255,255,0.10)"]}
+                  colors={active ? ["#7C4DFF", "#B37CFF"] : ["rgba(255,255,255,0.9)", "rgba(255,255,255,0.8)"]}
                   start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-                  style={[styles.methodGrad, active && { borderColor: "rgba(255,255,255,0.55)", transform: [{ scale: 1.03 }] }]}
+                  style={[styles.methodGrad, active ? styles.methodGradActive : styles.methodGradIdle]}
                 >
-                  <Feather name={m.icon} size={16} color="#fff" />
-                  <Text style={styles.methodText}>{m.label}</Text>
+                  <Feather name={m.icon} size={16} color={active ? "#FFFFFF" : "#49386B"} />
+                  <Text style={[styles.methodText, active ? { color: "#fff" } : { color: "#1B1333" }]}>{m.label}</Text>
                 </LinearGradient>
               </TouchableOpacity>
             );
@@ -400,22 +286,37 @@ export default function TopUp() {
             return (
               <TouchableOpacity key={c.id} onPress={() => { setCatId(c.id); setPackId(c.packs[0].id); }} activeOpacity={0.9} style={{ marginRight: 10 }}>
                 <LinearGradient
-                  colors={active ? ["#B37CFF", "#FF6AD5"] : ["rgba(255,255,255,0.24)", "rgba(255,255,255,0.12)"]}
+                  colors={active ? ["#B37CFF", "#FF6AD5"] : ["rgba(255,255,255,0.95)", "rgba(255,255,255,0.85)"]}
                   start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-                  style={[styles.catPill, active && { borderColor: "rgba(255,255,255,0.65)" }]}
+                  style={[styles.catPill, active ? styles.catPillActive : styles.catPillIdle]}
                 >
-                  <Text style={styles.catPillText}>{c.label}</Text>
+                  <Text style={[styles.catPillText, active ? { color:"#fff" } : { color:"#1B1333" }]}>{c.label}</Text>
                 </LinearGradient>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
 
-        {/* การ์ดแพ็กเกจ (กระจกใส + ปุ่มม่วง) */}
-        <PackageCarousel data={cat.packs} selectedId={packId} onSelect={setPackId} />
+        {/* การ์ดแพ็กเกจ: 2 คอลัมน์ (เลื่อนแนวตั้ง) */}
+        <View style={{ paddingHorizontal: 16, marginTop: 6 }}>
+          <FlatList
+            data={cat.packs}
+            keyExtractor={(it) => it.id}
+            numColumns={2}
+            columnWrapperStyle={{ justifyContent: "space-between", marginBottom: 12 }}
+            renderItem={({ item }) => (
+              <PackageCard
+                item={item}
+                tierId={cat.id}
+                active={item.id === packId}
+                onSelect={() => setPackId(item.id)}
+              />
+            )}
+          />
+        </View>
 
-        {/* สรุป & ปุ่มชำระ (โทนม่วง) */}
-        <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
+        {/* สรุป & ปุ่มชำระ */}
+        <View style={{ paddingHorizontal: 16, marginTop: 4 }}>
           <View style={styles.summaryCard}>
             <View style={{ flex: 1 }}>
               <Text style={styles.summaryLabel}>แพ็กเกจที่เลือก</Text>
@@ -427,7 +328,7 @@ export default function TopUp() {
               </Text>
             </View>
             <View style={{ alignItems: "center", justifyContent: "center" }}>
-              <CoinIcon size={36} />
+              <CoinIcon size={34} />
             </View>
           </View>
 
@@ -443,92 +344,71 @@ export default function TopUp() {
   );
 }
 
-/* ---------- styles ---------- */
+/* ---------- styles (คงพื้นหลังเดิม, ปรับตัวอักษรเข้มอ่านง่าย) ---------- */
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "transparent" },
 
   headerRow: {
-    paddingHorizontal: 8, paddingTop: 6, paddingBottom: 6,
+    paddingHorizontal: 12, paddingTop: 6, paddingBottom: 6,
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
   },
   backBtn: {
     width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", marginLeft: 8,
+    backgroundColor: "rgba(255,255,255,0.85)", borderWidth: 1, borderColor: "rgba(0,0,0,0.06)",
   },
-  headerTitle: { color: "#fff", fontSize: 18, fontWeight: "800" },
+  headerTitle: { color: "#1B1333", fontSize: 18, fontWeight: "900" },
 
   sectionHeader: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 6, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
-  sectionTitle: { color: "#fff", fontSize: 16, fontWeight: "800" },
+  sectionTitle: { color: "#1B1333", fontSize: 16, fontWeight: "900" },
 
   /* วิธีชำระ */
   methodItem: { marginRight: 10, marginLeft: 16 },
   methodGrad: {
     height: 40, paddingHorizontal: 12, borderRadius: 999,
     alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.22)",
+    borderWidth: 1,
   },
-  methodText: { color: "#fff", fontWeight: "800", fontSize: 12.5 },
+  methodGradActive: { borderColor: "rgba(255,255,255,0.7)" },
+  methodGradIdle: { borderColor: "rgba(0,0,0,0.06)" },
+  methodText: { fontWeight: "800", fontSize: 12.5 },
 
   /* หมวด */
-  catPill: { paddingHorizontal: 14, height: 36, borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.24)" },
-  catPillText: { color: "#fff", fontWeight: "800" },
+  catPill: { paddingHorizontal: 14, height: 36, borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1 },
+  catPillActive: { borderColor: "rgba(255,255,255,0.75)" },
+  catPillIdle: { borderColor: "rgba(0,0,0,0.06)" },
+  catPillText: { fontWeight: "900" },
 
-  /* การ์ดกระจกใส */
+  /* การ์ด */
   pkgGlassShadow: {
     borderRadius: CARD_RAD,
     overflow: Platform.OS === "android" ? "hidden" : "visible",
     shadowColor: "#D8C9FF",
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
   glassCard: {
-    minHeight: 440,
+    minHeight: 260,
     borderRadius: CARD_RAD,
     overflow: "hidden",
-    paddingTop: 16,
-    paddingHorizontal: 16,
-    paddingBottom: 72, // พื้นที่ปุ่มด้านล่าง
-    backgroundColor: "rgba(255,255,255,0.14)", // โปร่งขึ้น (กระจกใส)
+    paddingTop: 10,
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    backgroundColor: "rgba(255,255,255,0.92)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.25)",     // ขอบนิ่มๆ ให้เหมือนกระจก
+    borderColor: "rgba(0,0,0,0.06)",
   },
-  glassHighlight: {
-    position: "absolute",
-    left: -30,
-    top: -16,
-    width: "68%",
-    height: "50%",
-    borderTopLeftRadius: CARD_RAD,
-    borderBottomRightRadius: CARD_RAD * 1.2,
-    transform: [{ rotateZ: "-14deg" }],
-    opacity: 0.30,
-  },
+  pkgHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
+  pkgTitle: { color: "#1B1333", fontSize: 13, fontWeight: "900", letterSpacing: 0.3 },
+  activePill: { flexDirection: "row", gap: 6, backgroundColor: "#7C4DFF", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  activePillText: { color: "#fff", fontWeight: "900", fontSize: 12 },
 
-  /* หัวข้อในการ์ด */
-  pkgHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  pkgTitleGlass: { color: "#6C3BFF", fontSize: 14, fontWeight: "900", letterSpacing: 0.4 },
-  activePillLight: {
-    flexDirection: "row", gap: 6, backgroundColor: "rgba(240, 255, 77, 0.38)",
-    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999,
-    borderWidth: 0.5, borderColor: "rgba(124,77,255,0.28)", alignItems: "center",
-  },
-  activePillLightText: { color: "#6C3BFF", fontWeight: "900", fontSize: 18 },
+  detailRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  detailText: { color: "#2E2640", fontSize: 12.5, fontWeight: "700" },
 
-  /* รายละเอียด */
-  detailRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
-  detailTextDark: { color: "#2E2640", fontSize: 13.5, fontWeight: "700" },
-
-  /* ปุ่มราคา (ม่วง) */
-  buyAbsoluteTapArea: { position: "absolute", left: 16, right: 16, bottom: 16 },
-  buyBarAbsolute: { height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
-  buyTextPurple: { color: "#FFFFFF", fontWeight: "900", fontSize: 16 },
-
-  /* จุดบอกหน้า carousel */
-  dotsRow: { flexDirection: "row", alignSelf: "center", marginTop: 10, gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.35)" },
-  dotActive: { backgroundColor: "#fff" },
+  priceBtn: { height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 },
+  priceText: { color: "#FFFFFF", fontWeight: "900", fontSize: 14 },
 
   /* สรุป */
   summaryCard: {
@@ -536,15 +416,15 @@ const styles = StyleSheet.create({
     padding: 14,
     flexDirection: "row",
     gap: 12,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: "rgba(255,255,255,0.94)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
+    borderColor: "rgba(0,0,0,0.06)",
   },
-  summaryLabel: { color: "rgba(255,255,255,0.85)", fontSize: 12 },
-  summaryValue: { color: "#fff", fontSize: 15, fontWeight: "900" },
-  summarySub: { color: "rgba(255,255,255,0.9)", fontSize: 12, marginTop: 2 },
+  summaryLabel: { color: "#49386B", fontSize: 12, fontWeight: "700" },
+  summaryValue: { color: "#1B1333", fontSize: 15, fontWeight: "900" },
+  summarySub: { color: "#2E2640", fontSize: 12, marginTop: 2 },
 
-  /* ปุ่มชำระ (ม่วง) */
+  /* ปุ่มชำระ */
   payBtn: { height: 46, borderRadius: 12, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   payBtnText: { color: "#fff", fontSize: 15, fontWeight: "900" },
 });

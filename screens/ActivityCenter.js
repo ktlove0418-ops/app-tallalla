@@ -118,6 +118,8 @@ export default function ActivityCenter() {
         return routes.includes("GiftCenter")
           ? navigation.navigate("GiftCenter")
           : safeNav("Community", {}); // fallback ไปชุมชน
+      case "spin_wheel":
+        return safeNav("SpinWheel", {}); // หน้าวงล้อใหม่
       default:
         return;
     }
@@ -213,6 +215,32 @@ export default function ActivityCenter() {
           <CTA title="รายละเอียด" icon="arrow-right" ghost onPress={() => goDetail("daily_gift")} />
         </View>
       </Card>
+      {/* การ์ด: วงล้อเสี่ยงโชค */}
+<Card onPress={() => goDetail("spin_wheel")}>
+  <View style={styles.rowBetween}>
+    <View style={styles.rowLeft}>
+      <View style={styles.iconWrap}>
+        <Feather name="rotate-ccw" size={20} color={COLOR.primary} />
+      </View>
+      <View>
+        <Text style={styles.cardTitle}>วงล้อเสี่ยงโชค</Text>
+        <Text style={styles.cardSub}>หมุนลุ้นเหรียญ ตั๋วสุ่ม หรือโบนัสพิเศษ</Text>
+      </View>
+    </View>
+    <StatChip icon="star" text="หมุนฟรีวันละครั้ง" />
+  </View>
+
+  <View style={styles.bullets}>
+    <Text style={styles.bullet}>• รางวัลสูงสุด: กล่องสุ่มพิเศษ x1</Text>
+    <Text style={styles.bullet}>• โอกาสเพิ่มถ้าเติมครบ 299฿</Text>
+  </View>
+
+  <View style={styles.ctaRow}>
+    <CTA title="ไปหมุนเลย" icon="rotate-ccw" onPress={() => goDetail("spin_wheel")} />
+    <CTA title="รายละเอียด" icon="arrow-right" ghost onPress={() => goDetail("spin_wheel")} />
+  </View>
+</Card>
+
     </SafeAreaView>
   );
 }
